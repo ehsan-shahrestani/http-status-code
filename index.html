@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" class="dark" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP Status Codes Reference / مرجع کدهای وضعیت HTTP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js"></script>
+    
+    <!-- Google Fonts: Plus Jakarta Sans, JetBrains Mono, Estedad -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Estedad:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Estedad', 'Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #p5-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .glass-pill {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(8px);
+        }
+        .glow-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glow-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -10px rgba(59, 130, 246, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-cyan-500 selection:text-slate-950">
+    <!-- p5.js Canvas Background -->
+    <div id="p5-background"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 relative z-10">
+        
+        <!-- Language Switcher Bar -->
+        <div class="flex justify-end mb-6">
+            <button id="langToggleBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-card border border-slate-700/80 text-xs font-semibold text-cyan-400 hover:border-cyan-500 hover:bg-slate-900 transition-all shadow-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>
+                <span id="langLabel">فارسی</span>
+            </button>
+        </div>
+
+        <!-- Header -->
+        <header class="mb-12 text-center">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-mono font-medium mb-4">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span id="badgeText">HTTP/1.1 & HTTP/2 Standard Reference</span>
+            </div>
+            <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-4 drop-shadow-lg" id="mainTitle">
+                HTTP Status <span class="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">Codes</span>
+            </h1>
+            <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed" id="mainDesc">
+                A complete, interactive cheat sheet for HTTP response status codes. Fast search, clean filtering, and developer-focused definitions.
+            </p>
+        </header>
+
+        <!-- Controls: Search & Filters -->
+        <div class="glass-card p-5 rounded-3xl border border-slate-800/80 shadow-2xl mb-10 flex flex-col lg:flex-row gap-4 justify-between items-center">
+            <!-- Search -->
+            <div class="w-full lg:w-96 relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <input type="text" id="searchInput" placeholder="Search code, title or description (e.g., 404, Rate Limit)..." 
+                    class="w-full bg-slate-950/80 border border-slate-800 rounded-2xl pl-10 pr-4 py-3 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 transition-all">
+            </div>
+
+            <!-- Category Filters -->
+            <div class="flex flex-wrap gap-2 justify-center" id="filterButtons">
+                <button data-filter="all" class="filter-btn px-4 py-2.5 text-xs font-semibold rounded-xl bg-cyan-500 text-slate-950 transition-all shadow-lg shadow-cyan-500/20 active-btn" id="btnAll">All Codes</button>
+                <button data-filter="1xx" class="filter-btn px-4 py-2.5 text-xs font-semibold rounded-xl glass-pill border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all" id="btn1xx">1xx Informational</button>
+                <button data-filter="2xx" class="filter-btn px-4 py-2.5 text-xs font-semibold rounded-xl glass-pill border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all" id="btn2xx">2xx Success</button>
+                <button data-filter="3xx" class="filter-btn px-4 py-2.5 text-xs font-semibold rounded-xl glass-pill border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all" id="btn3xx">3xx Redirection</button>
+                <button data-filter="4xx" class="filter-btn px-4 py-2.5 text-xs font-semibold rounded-xl glass-pill border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all" id="btn4xx">4xx Client Error</button>
+                <button data-filter="5xx" class="filter-btn px-4 py-2.5 text-xs font-semibold rounded-xl glass-pill border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all" id="btn5xx">5xx Server Error</button>
+            </div>
+        </div>
+
+        <!-- Codes Grid -->
+        <div id="codesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Populated via JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-20 text-slate-500 glass-card rounded-3xl border border-slate-800/80">
+            <svg class="w-12 h-12 mx-auto mb-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="9.172 9.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <p class="text-base font-medium" id="emptyTitle">No HTTP status codes matched your search.</p>
+            <p class="text-xs text-slate-600 mt-1" id="emptySub">Try searching for numeric codes like "404" or categories like "Server Error".</p>
+        </div>
+    </div>
+
+    <script>
+        // p5.js Background Animation
+        let particles = [];
+        function setup() {
+            let canvas = createCanvas(windowWidth, windowHeight);
+            canvas.parent('p5-background');
+            for (let i = 0; i < 65; i++) {
+                particles.push({
+                    x: random(width),
+                    y: random(height),
+                    vx: random(-0.4, 0.4),
+                    vy: random(-0.4, 0.4),
+                    size: random(2, 3.5)
+                });
+            }
+        }
+
+        function draw() {
+            background(2, 6, 23, 255);
+            
+            stroke(30, 41, 59, 100);
+            strokeWeight(1);
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let d = dist(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                    if (d < 130) {
+                        line(particles[i].x, particles[i].y, particles[j].x, particles[j].y);
+                    }
+                }
+            }
+
+            noStroke();
+            fill(6, 182, 212, 160);
+            for (let p of particles) {
+                ellipse(p.x, p.y, p.size);
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+            }
+        }
+
+        function windowResized() {
+            resizeCanvas(windowWidth, windowHeight);
+        }
+
+        // Language & UI State
+        let currentLang = 'en';
+
+        const uiTranslations = {
+            en: {
+                badge: "HTTP/1.1 & HTTP/2 Standard Reference",
+                title: 'HTTP Status <span class="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">Codes</span>',
+                desc: "A complete, interactive cheat sheet for HTTP response status codes. Fast search, clean filtering, and developer-focused definitions.",
+                searchPlaceholder: "Search code, title or description (e.g., 404, Rate Limit)...",
+                btnAll: "All Codes",
+                btn1xx: "1xx Informational",
+                btn2xx: "2xx Success",
+                btn3xx: "3xx Redirection",
+                btn4xx: "4xx Client Error",
+                btn5xx: "5xx Server Error",
+                emptyTitle: "No HTTP status codes matched your search.",
+                emptySub: 'Try searching for numeric codes like "404" or categories like "Server Error".',
+                langBtn: "فارسی"
+            },
+            fa: {
+                badge: "مرجع جامع و استاندارد کدهای پاسخ HTTP",
+                title: 'کدهای وضعیت <span class="bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 bg-clip-text text-transparent">HTTP</span>',
+                desc: "مرجع سریع و تعاملی کدهای پاسخ پروتکل HTTP به همراه توضیحات کامل و قابلیت جستجوی سریع برای توسعه‌دهندگان.",
+                searchPlaceholder: "جستجوی کد، عنوان یا توضیحات (مثلا 404، خطا، محدوده)...",
+                btnAll: "همه کدها",
+                btn1xx: "۱xx اطلاعاتی",
+                btn2xx: "۲xx موفقیت",
+                btn3xx: "۳xx تغییر مسیر",
+                btn4xx: "۴xx خطای کلاینت",
+                btn5xx: "۵xx خطای سرور",
+                emptyTitle: "کد خطایی با این مشخصات پیدا نشد.",
+                emptySub: 'کدهای عددی مثل "404" یا دسته‌هایی مثل "Server Error" را امتحان کنید.',
+                langBtn: "English"
+            }
+        };
+
+        const codes = [
+            // 1xx Informational
+            { code: 100, category: "1xx", en: { name: "Continue", desc: "The server has received the request headers and the client should proceed to send the request body." }, fa: { name: "ادامه دارد", desc: "سرور هدرهای درخواست را دریافت کرده و کلاینت باید ارسال بدنه درخواست را ادامه دهد." } },
+            { code: 101, category: "1xx", en: { name: "Switching Protocols", desc: "The requester has asked the server to switch protocols and the server has agreed to do so." }, fa: { name: "تغییر پروتکل‌ها", desc: "درخواست‌کننده از سرور خواسته پروتکل را تغییر دهد و سرور تایید کرده است." } },
+            { code: 102, category: "1xx", en: { name: "Processing", desc: "The server has received and is processing the request, but no response is available yet." }, fa: { name: "در حال پردازش", desc: "سرور درخواست را دریافت کرده و در حال پردازش آن است، اما پاسخی هنوز آماده نیست." } },
+            { code: 103, category: "1xx", en: { name: "Early Hints", desc: "Used to return some response headers before final HTTP message." }, fa: { name: "راهنمایی‌های اولیه", desc: "برای بازگرداندن برخی هدرهای پاسخ قبل از پیام نهایی HTTP استفاده می‌شود." } },
+
+            // 2xx Success
+            { code: 200, category: "2xx", en: { name: "OK", desc: "Standard response for successful HTTP requests." }, fa: { name: "موفقیت‌آمیز (OK)", desc: "پاسخ استاندارد و موفق برای درخواست‌های HTTP." } },
+            { code: 201, category: "2xx", en: { name: "Created", desc: "The request has been fulfilled, resulting in the creation of a new resource." }, fa: { name: "ایجاد شد", desc: "درخواست انجام شد و منجر به ایجاد یک منبع جدید گردید." } },
+            { code: 202, category: "2xx", en: { name: "Accepted", desc: "The request has been accepted for processing, but the processing has not been completed." }, fa: { name: "پذیرفته شد", desc: "درخواست برای پردازش پذیرفته شده، اما هنوز کامل نشده است." } },
+            { code: 203, category: "2xx", en: { name: "Non-Authoritative Information", desc: "The server received a 200 OK from origin, but is returning a modified version." }, fa: { name: "اطلاعات غیرمعتبر", desc: "اطلاعات متای بازگردانده شده دقیقاً همان چیزی نیست که از سرور مبدا در دسترس است." } },
+            { code: 204, category: "2xx", en: { name: "No Content", desc: "The server successfully processed the request and is not returning any content." }, fa: { name: "بدون محتوا", desc: "سرور درخواست را با موفقیت پردازش کرده اما هیچ محتوایی برنمی‌گرداند." } },
+            { code: 205, category: "2xx", en: { name: "Reset Content", desc: "The server processed the request, but requires that the requester reset the document view." }, fa: { name: "بازنشانی محتوا", desc: "سرور درخواست را پردازش کرده و مایل است کلاینت نمایش سند را ریست کند." } },
+            { code: 206, category: "2xx", en: { name: "Partial Content", desc: "The server is delivering only part of the resource due to a range header sent by the client." }, fa: { name: "محتوای جزئی", desc: "سرور تنها بخشی از منبع را به دلیل هدر محدوده (Range) ارسال کرده است." } },
+            { code: 207, category: "2xx", en: { name: "Multi-Status", desc: "Conveys information about multiple resources (WebDAV)." }, fa: { name: "چندین وضعیت", desc: "پاسخ شامل پیامی است که حاوی کدهای پاسخ جداگانه متعدد است." } },
+            { code: 208, category: "2xx", en: { name: "Already Reported", desc: "The members of a DAV binding have already been enumerated in a preceding response." }, fa: { name: "از قبل گزارش شده", desc: "اعضای یک اتصال DAV قبلاً در بخش قبلی پاسخ ذکر شده‌اند." } },
+            { code: 226, category: "2xx", en: { name: "IM Used", desc: "The server has fulfilled a request for the resource using instance-manipulations." }, fa: { name: "IM استفاده شد", desc: "سرور درخواست منبع را اجابت کرده و پاسخ حاصل دستکاری نمونه‌ها روی نمونه فعلی است." } },
+
+            // 3xx Redirection
+            { code: 300, category: "3xx", en: { name: "Multiple Choices", desc: "Indicates multiple options for the resource that the client may follow." }, fa: { name: "انتخاب‌های متعدد", desc: "گزینه‌های متعددی برای منبع وجود دارد که کلاینت می‌تواند یکی را انتخاب کند." } },
+            { code: 301, category: "3xx", en: { name: "Moved Permanently", desc: "This request and all future requests should be directed to the given URI." }, fa: { name: "انتقال دائم", desc: "این درخواست و تمامی درخواست‌های آینده باید به آدرس جدید هدایت شوند." } },
+            { code: 302, category: "3xx", en: { name: "Found", desc: "Tells the client to look at another URL temporarily." }, fa: { name: "یافت شد (انتقال موقت)", desc: "به کلاینت می‌گوید موقتاً آدرس دیگری را بررسی کند." } },
+            { code: 303, category: "3xx", en: { name: "See Other", desc: "The response to the request can be found under another URI using the GET method." }, fa: { name: "مشاهده دیگر", desc: "پاسخ درخواست را می‌توان تحت یک آدرس دیگر با متد GET پیدا کرد." } },
+            { code: 304, category: "3xx", en: { name: "Not Modified", desc: "Indicates that the resource has not been modified since the version specified." }, fa: { name: "اصلاح نشده", desc: "منبع از زمان نسخه مشخص شده توسط کلاینت تغییری نکرده است." } },
+            { code: 305, category: "3xx", en: { name: "Use Proxy", desc: "The requested resource is available only through a proxy." }, fa: { name: "استفاده از پروکسی", desc: "منبع درخواستی فقط از طریق پروکسی مشخص شده قابل دسترسی است." } },
+            { code: 307, category: "3xx", en: { name: "Temporary Redirect", desc: "Repeat request with another URI; future requests still use original URI." }, fa: { name: "تغییر مسیر موقت", desc: "درخواست باید با آدرس دیگری تکرار شود اما درخواست‌های آینده همچنان از آدرس اصلی استفاده کنند." } },
+            { code: 308, category: "3xx", en: { name: "Permanent Redirect", desc: "The request and all future requests should be repeated using another URI." }, fa: { name: "تغییر مسیر دائم", desc: "درخواست و تمامی درخواست‌های بعدی باید با آدرس جدید تکرار شوند." } },
+
+            // 4xx Client Errors
+            { code: 400, category: "4xx", en: { name: "Bad Request", desc: "The server cannot process the request due to an apparent client error." }, fa: { name: "درخواست نامعتبر", desc: "سرور به دلیل خطای کلاینت (فرمت اشتباه) نمی‌تواند درخواست را پردازش کند." } },
+            { code: 401, category: "4xx", en: { name: "Unauthorized", desc: "Authentication is required and has failed or has not yet been provided." }, fa: { name: "عدم احراز هویت", desc: "احراز هویت مورد نیاز است اما انجام نشده یا نامعتبر است." } },
+            { code: 402, category: "4xx", en: { name: "Payment Required", desc: "Reserved for future use. Intended for digital cash or micropayments." }, fa: { name: "نیاز به پرداخت", desc: "برای استفاده از این سرویس پرداخت مالی لازم است." } },
+            { code: 403, category: "4xx", en: { name: "Forbidden", desc: "The request was valid, but the server is refusing action (insufficient permissions)." }, fa: { name: "دسترسی ممنوع", desc: "درخواست معتبر است اما سرور به دلیل نداشتن مجوز اجازه دسترسی نمی‌دهد." } },
+            { code: 404, category: "4xx", en: { name: "Not Found", desc: "The requested resource could not be found but may be available in the future." }, fa: { name: "یافت نشد", desc: "منبع درخواستی روی سرور وجود ندارد یا پیدا نشد." } },
+            { code: 405, category: "4xx", en: { name: "Method Not Allowed", desc: "A request method is not supported for the requested resource." }, fa: { name: "متد غیرمجاز", desc: "متد ارسال شده (مثل POST یا GET) برای این منبع پشتیبانی نمی‌شود." } },
+            { code: 406, category: "4xx", en: { name: "Not Acceptable", desc: "Cannot generate content acceptable according to Accept headers." }, fa: { name: "غیرقابل قبول", desc: "منبع نمی‌تواند محتوایی بر اساس هدرهای Accept کلاینت تولید کند." } },
+            { code: 407, category: "4xx", en: { name: "Proxy Authentication Required", desc: "The client must first authenticate itself with the proxy." }, fa: { name: "نیاز به احراز هویت پروکسی", desc: "کلاینت باید ابتدا با پروکسی احراز هویت کند." } },
+            { code: 408, category: "4xx", en: { name: "Request Timeout", desc: "The server timed out waiting for the request." }, fa: { name: "پایان زمان درخواست", desc: "سرور در انتظار ارسال درخواست از سوی کلاینت معطل شد و تایم‌اوت داد." } },
+            { code: 409, category: "4xx", en: { name: "Conflict", desc: "Request could not be processed because of conflict in current resource state." }, fa: { name: "تضاد (Conflict)", desc: "درخواست به دلیل مغایرت با وضعیت فعلی منبع قابل پردازش نیست." } },
+            { code: 410, category: "4xx", en: { name: "Gone", desc: "The resource requested is no longer available and will not be available again." }, fa: { name: "از دست رفته (Gone)", desc: "منبع درخواستی دیگر وجود ندارد و برای همیشه پاک شده است." } },
+            { code: 411, category: "4xx", en: { name: "Length Required", desc: "The request did not specify the length of its content, which is required." }, fa: { name: "نیاز به تعیین طول", desc: "طول بدنه درخواست مشخص نشده و سرور آن را الزامی می‌داند." } },
+            { code: 412, category: "4xx", en: { name: "Precondition Failed", desc: "Server does not meet preconditions specified in the request headers." }, fa: { name: "شکست پیش‌شرط", desc: "سرور پیش‌شرط‌هایی که کلاینت در هدر فرستاده را برآورده نمی‌کند." } },
+            { code: 413, category: "4xx", en: { name: "Payload Too Large", desc: "The request is larger than the server is willing or able to process." }, fa: { name: "حجم پیام بیش از حد بزرگ", desc: "حجم داده‌های ارسالی کلاینت بیشتر از حد مجاز سرور است." } },
+            { code: 414, category: "4xx", en: { name: "URI Too Long", desc: "The URI provided was too long for the server to process." }, fa: { name: "آدرس URI بسیار طولانی", desc: "طول آدرس اینترنتی درخواست شده از حد مجاز سرور بیشتر است." } },
+            { code: 415, category: "4xx", en: { name: "Unsupported Media Type", desc: "Request entity has a media type which server or resource does not support." }, fa: { name: "نوع رسانه پشتیبانی نمی‌شود", desc: "فرمت داده‌های ارسالی برای سرور شناخته شده نیست." } },
+            { code: 416, category: "4xx", en: { name: "Range Not Satisfiable", desc: "Client asked for a portion of file, but server cannot supply that portion." }, fa: { name: "محدوده درخواست نامعتبر", desc: "بخش درخواستی از فایل قابل ارائه توسط سرور نیست." } },
+            { code: 417, category: "4xx", en: { name: "Expectation Failed", desc: "Server cannot meet requirements of Expect request-header field." }, fa: { name: "شکست در انتظار", desc: "انتظار مشخص شده در هدر Expect توسط سرور قابل برآورده شدن نیست." } },
+            { code: 418, category: "4xx", en: { name: "I'm a teapot", desc: "RFC 2324 April Fools joke. Server refuses to brew coffee because it is a teapot." }, fa: { name: "من یک قوری هستم!", desc: "شوخی استاندارد اینترنت (RFC 2324)؛ سرور از دم کردن قهوه امتناع می‌کند چون قوری است." } },
+            { code: 421, category: "4xx", en: { name: "Misdirected Request", desc: "The request was directed at a server that is not able to produce a response." }, fa: { name: "درخواست هدایت‌شده اشتباه", desc: "درخواست به سروری ارسال شده که توانایی پاسخگویی به آن را ندارد." } },
+            { code: 422, category: "4xx", en: { name: "Unprocessable Entity", desc: "Request was well-formed but was unable to be followed due to semantic errors." }, fa: { name: "موجودیت غیرقابل پردازش", desc: "درخواست از نظر نگارشی درست است اما به دلیل خطای معنایی قابل پردازش نیست." } },
+            { code: 423, category: "4xx", en: { name: "Locked", desc: "The resource that is being accessed is locked." }, fa: { name: "قفل شده", desc: "منبعی که به آن دسترسی دارید قفل است." } },
+            { code: 424, category: "4xx", en: { name: "Failed Dependency", desc: "Request failed because it depended on another request that failed." }, fa: { name: "وابستگی ناموفق", desc: "درخواست به دلیل شکست درخواست قبلی متوقف شد." } },
+            { code: 425, category: "4xx", en: { name: "Too Early", desc: "Server is unwilling to risk processing a request that might be replayed." }, fa: { name: "خیلی زود", desc: "سرور تمایلی به ریسک پردازش درخواستی که ممکن است تکراری باشد ندارد." } },
+            { code: 426, category: "4xx", en: { name: "Upgrade Required", desc: "The client should switch to a different protocol such as TLS/1.3." }, fa: { name: "نیاز به ارتقاء پروتکل", desc: "کلاینت باید پروتکل خود را ارتقاء دهد تا سرور درخواست را انجام دهد." } },
+            { code: 428, category: "4xx", en: { name: "Precondition Required", desc: "The origin server requires the request to be conditional." }, fa: { name: "نیاز به پیش‌شرط", desc: "سرور نیازمند شرطی‌بودن درخواست است." } },
+            { code: 429, category: "4xx", en: { name: "Too Many Requests", desc: "User has sent too many requests in a given time quota (rate limit)." }, fa: { name: "درخواست‌های بیش از حد (Rate Limit)", desc: "کاربر در بازه زمانی مشخص درخواست‌های زیادی ارسال کرده است." } },
+            { code: 431, category: "4xx", en: { name: "Request Header Fields Too Large", desc: "Server is unwilling to process request because header fields are too large." }, fa: { name: "هدرهای درخواست بیش از حد بزرگ", desc: "اندازه فیلدهای هدر درخواست از حد مجاز سرور بیشتر است." } },
+            { code: 451, category: "4xx", en: { name: "Unavailable For Legal Reasons", desc: "Server operator received legal demand to deny access to resource." }, fa: { name: "غیرقابل دسترس به دلایل قانونی", desc: "دستور قانونی برای مسدودسازی دسترسی به این منبع صادر شده است." } },
+
+            // 5xx Server Errors
+            { code: 500, category: "5xx", en: { name: "Internal Server Error", desc: "Generic error message when an unexpected condition was encountered." }, fa: { name: "خطای داخلی سرور", desc: "خطای عمومی؛ سرور با حالت غیرمنتظره‌ای مواجه شده است." } },
+            { code: 501, category: "5xx", en: { name: "Not Implemented", desc: "Server does not recognize the request method or lacks ability to fulfill it." }, fa: { name: "پیاده‌سازی نشده", desc: "سرور متد درخواست را نمی‌شناسد یا توانایی انجام آن را ندارد." } },
+            { code: 502, category: "5xx", en: { name: "Bad Gateway", desc: "Proxy server received an invalid response from upstream origin server." }, fa: { name: "درگاه بد (Bad Gateway)", desc: "سرور پاسخی نامعتبر از سرور بالادستی دریافت کرده است." } },
+            { code: 503, category: "5xx", en: { name: "Service Unavailable", desc: "Server is currently unable to handle request due to maintenance or overload." }, fa: { name: "سرویس در دسترس نیست", desc: "سرور به دلیل بار زیاد یا تعمیرات موقتاً قادر به پاسخگویی نیست." } },
+            { code: 504, category: "5xx", en: { name: "Gateway Timeout", desc: "Proxy server did not receive timely response from upstream origin server." }, fa: { name: "پایان مهلت درگاه (Gateway Timeout)", desc: "سرور پاسخی به موقع از سرور بالادستی دریافت نکرده است." } },
+            { code: 505, category: "5xx", en: { name: "HTTP Version Not Supported", desc: "Server does not support HTTP protocol version used in the request." }, fa: { name: "نسخه HTTP پشتیبانی نمی‌شود", desc: "نسخه پروتکل HTTP استفاده شده توسط سرور پشتیبانی نمی‌شود." } },
+            { code: 506, category: "5xx", en: { name: "Variant Also Negotiates", desc: "Transparent content negotiation for request results in circular reference." }, fa: { name: "متغیر مذاکره می‌کند", desc: "مذاکره محتوای شفاف برای درخواست منجر به ارجاع دایره‌ای شده است." } },
+            { code: 507, category: "5xx", en: { name: "Insufficient Storage", desc: "Server is unable to store representation needed to complete request." }, fa: { name: "فضای ذخیره‌سازی ناکافی", desc: "سرور قادر به ذخیره فضای مورد نیاز برای اتمام درخواست نیست." } },
+            { code: 508, category: "5xx", en: { name: "Loop Detected", desc: "Server detected an infinite loop while processing the request." }, fa: { name: "حلقه شناسایی شد", desc: "سرور حین پردازش درخواست با حلقه بی‌نهایت مواجه شد." } },
+            { code: 510, category: "5xx", en: { name: "Not Extended", desc: "Further extensions to the request are required for server to fulfill it." }, fa: { name: "توسعه‌نیافته", desc: "برای تکمیل درخواست به توسعه‌های بیشتری روی پروتکل نیاز است." } },
+            { code: 511, category: "5xx", en: { name: "Network Authentication Required", desc: "Client needs to authenticate to gain network access." }, fa: { name: "نیاز به احراز هویت شبکه", desc: "کلاینت برای دسترسی به شبکه باید احراز هویت انجام دهد." } }
+        ];
+
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        const grid = document.getElementById('codesGrid');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('#filterButtons button');
+        const emptyState = document.getElementById('emptyState');
+        const langToggleBtn = document.getElementById('langToggleBtn');
+        const htmlTag = document.getElementById('htmlTag');
+
+        function updateUI() {
+            const t = uiTranslations[currentLang];
+            
+            document.getElementById('badgeText').innerText = t.badge;
+            document.getElementById('mainTitle').innerHTML = t.title;
+            document.getElementById('mainDesc').innerText = t.desc;
+            searchInput.placeholder = t.searchPlaceholder;
+            
+            document.getElementById('btnAll').innerText = t.btnAll;
+            document.getElementById('btn1xx').innerText = t.btn1xx;
+            document.getElementById('btn2xx').innerText = t.btn2xx;
+            document.getElementById('btn3xx').innerText = t.btn3xx;
+            document.getElementById('btn4xx').innerText = t.btn4xx;
+            document.getElementById('btn5xx').innerText = t.btn5xx;
+
+            document.getElementById('emptyTitle').innerText = t.emptyTitle;
+            document.getElementById('emptySub').innerText = t.emptySub;
+            document.getElementById('langLabel').innerText = t.langBtn;
+
+            if (currentLang === 'fa') {
+                htmlTag.setAttribute('dir', 'rtl');
+                htmlTag.setAttribute('lang', 'fa');
+                searchInput.classList.remove('pl-10', 'pr-4');
+                searchInput.classList.add('pr-10', 'pl-4');
+            } else {
+                htmlTag.setAttribute('dir', 'ltr');
+                htmlTag.setAttribute('lang', 'en');
+                searchInput.classList.remove('pr-10', 'pl-4');
+                searchInput.classList.add('pl-10', 'pr-4');
+            }
+
+            render();
+        }
+
+        function render() {
+            const filtered = codes.filter(item => {
+                const matchesFilter = currentFilter === 'all' || item.category === currentFilter;
+                const q = searchQuery.toLowerCase();
+                
+                const langData = item[currentLang];
+                const matchesSearch = item.code.toString().includes(q) || 
+                                      langData.name.toLowerCase().includes(q) ||
+                                      langData.desc.toLowerCase().includes(q);
+                return matchesFilter && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(item => {
+                const langData = item[currentLang];
+                return `
+                <div class="glass-card border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between glow-hover shadow-lg">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl font-extrabold font-mono text-white tracking-tight">${item.code}</span>
+                            <span class="text-[10px] font-mono font-bold px-2.5 py-1 rounded-md tracking-wider uppercase ${getBadgeStyle(item.category)}">${getCategoryLabel(item.category)}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-slate-100 mb-2">${langData.name}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${langData.desc}</p>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        function getCategoryLabel(cat) {
+            if (currentLang === 'fa') {
+                switch(cat) {
+                    case '1xx': return '۱xx اطلاعاتی';
+                    case '2xx': return '۲xx موفقیت';
+                    case '3xx': return '۳xx تغییر مسیر';
+                    case '4xx': return '۴xx خطای کلاینت';
+                    case '5xx': return '۵xx خطای سرور';
+                    default: return cat;
+                }
+            } else {
+                switch(cat) {
+                    case '1xx': return '1xx Info';
+                    case '2xx': return '2xx Success';
+                    case '3xx': return '3xx Redirect';
+                    case '4xx': return '4xx Client Err';
+                    case '5xx': return '5xx Server Err';
+                    default: return cat;
+                }
+            }
+        }
+
+        function getBadgeStyle(cat) {
+            switch(cat) {
+                case '1xx': return 'bg-sky-500/10 text-sky-400 border border-sky-500/30';
+                case '2xx': return 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+                case '3xx': return 'bg-amber-500/10 text-amber-400 border border-amber-500/30';
+                case '4xx': return 'bg-rose-500/10 text-rose-400 border border-rose-500/30';
+                case '5xx': return 'bg-purple-500/10 text-purple-400 border border-purple-500/30';
+                default: return 'bg-slate-800 text-slate-300';
+            }
+        }
+
+        langToggleBtn.addEventListener('click', () => {
+            currentLang = currentLang === 'en' ? 'fa' : 'en';
+            updateUI();
+        });
+
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.trim();
+            render();
+        });
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterButtons.forEach(b => {
+                    b.classList.remove('bg-cyan-500', 'text-slate-950', 'shadow-lg', 'shadow-cyan-500/20');
+                    b.classList.add('glass-pill', 'border', 'border-slate-800', 'text-slate-400');
+                });
+                btn.classList.remove('glass-pill', 'border', 'border-slate-800', 'text-slate-400');
+                btn.classList.add('bg-cyan-500', 'text-slate-950', 'shadow-lg', 'shadow-cyan-500/20');
+
+                currentFilter = btn.dataset.filter;
+                render();
+            });
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
